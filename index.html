@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Resume Screener</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f8;
+      display: flex;
+      justify-content: center;
+      padding: 40px;
+    }
+
+    .container {
+      background: white;
+      padding: 25px;
+      border-radius: 10px;
+      width: 400px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+
+    h1 {
+      text-align: center;
+    }
+
+    label {
+      display: block;
+      margin-top: 15px;
+      font-weight: bold;
+    }
+
+    input, textarea {
+      width: 100%;
+      margin-top: 5px;
+      padding: 8px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+    }
+
+    textarea {
+      height: 100px;
+    }
+
+    button {
+      margin-top: 20px;
+      width: 100%;
+      padding: 10px;
+      background: #007BFF;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #0056b3;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    #result {
+      margin-top: 20px;
+      background: #e9f7ef;
+      padding: 15px;
+      border-radius: 6px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="container">
+    <h1>📄 Resume Screener</h1>
+
+    <form id="uploadForm">
+      <label>Select Resume (PDF/DOCX):</label>
+      <input type="file" id="resumeInput" accept=".pdf,.doc,.docx" required>
+
+      <label>Job Description:</label>
+      <textarea id="jobDesc" placeholder="Paste job description here..." required></textarea>
+
+      <button type="submit">Screen Resume</button>
+    </form>
+
+    <div id="result" class="hidden">
+      <h2>Screening Result</h2>
+      <p id="score"></p>
+      <p id="feedback"></p>
+    </div>
+  </div>
+
+  <script>
+    document.getElementById("uploadForm").addEventListener("submit", async function(e) {
+      e.preventDefault();
+
+      const fileInput = document.getElementById("resumeInput");
+      const jobDesc = document.getElementById("jobDesc").value;
+
+      const formData = new FormData();
+      formData.append("resume", fileInput.files[0]);
+      formData.append("job_description", jobDesc);
+
+      try {
+        const response = await fetch("http://localhost:5000/api/screen", {
+          method: "POST",
+          body: formData
+        });
+
+        const data = await response.json();
+
+        document.getElementById("result").classList.remove("hidden");
+        document.getElementById("score").innerText = "Match Score: " + data.score + "%";
+        document.getElementById("feedback").innerText = data.feedback;
+
+      } catch (error) {
+        alert("Error connecting to server");
+        console.error(error);
+      }
+    });
+  </script>
+
+</body>
+</html>
